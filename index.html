@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>MY SUP_SUN | Иммерсивные SUP-прогулки в Лазаревском</title>
+    <meta name="description" content="Встречайте рассветы и провожайте закаты на сапбордах в Лазаревском! Атмосферные групповые сап-прогулки, SUP-йога, обучение и прокат.">
+    
+    <!-- Open Graph Meta Tags -->
+    <meta property="og:title" content="MY SUP_SUN | Иммерсивные SUP-прогулки">
+    <meta property="og:description" content="Атмосферные групповые сап-прогулки, SUP-йога и прокат в Лазаревском.">
+    <meta property="og:type" content="website">
+    
+    <!-- Акцентные и современные шрифты -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;600;800&family=Unbounded:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <!-- Подключение иконок и Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Manrope', 'sans-serif'],
+                        display: ['Unbounded', 'sans-serif'], 
+                    },
+                    colors: {
+                        deep: '#030712', 
+                        neon: {
+                            orange: '#FF3300',
+                            purple: '#9D00FF',
+                            cyan: '#00F0FF',
+                            yellow: '#FFD700'
+                        }
+                    },
+                    animation: {
+                        'blob': 'blob 10s infinite',
+                        'levitate': 'levitate 6s ease-in-out infinite',
+                        'spin-slow': 'spin 15s linear infinite',
+                        'spin-reverse': 'spin 20s linear infinite reverse',
+                    },
+                    keyframes: {
+                        blob: {
+                            '0%': { transform: 'translate(0px, 0px) scale(1)' },
+                            '33%': { transform: 'translate(30px, -50px) scale(1.1)' },
+                            '66%': { transform: 'translate(-20px, 20px) scale(0.9)' },
+                            '100%': { transform: 'translate(0px, 0px) scale(1)' },
+                        },
+                        levitate: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #030712;
+            color: #e5e7eb;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Ультра-стекло (Glassmorphism) */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+            transition: all 0.4s ease;
+        }
+
+        .glass-card:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 40px rgba(255, 51, 0, 0.1);
+        }
+
+        /* Анимированные градиентные пятна на фоне */
+        .bg-blobs {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            overflow: hidden;
+            z-index: -1;
+            pointer-events: none;
+            will-change: transform;
+        }
+        
+        .blob {
+            position: absolute;
+            filter: blur(90px);
+            opacity: 0.5;
+            border-radius: 50%;
+            animation: blob 10s infinite alternate;
+            will-change: transform;
+        }
+
+        .text-gradient {
+            background: linear-gradient(to right, #FF3300, #FFD700);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .text-gradient-ocean {
+            background: linear-gradient(to right, #00F0FF, #9D00FF);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Плавное появление элементов */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px) scale(0.98);
+            transition: all 0.8s cubic-bezier(0.5, 0, 0, 1);
+            will-change: opacity, transform; /* Оптимизация анимации появления */
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        /* Линии сетки на фоне */
+        .bg-grid {
+            background-size: 50px 50px;
+            background-image: linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+        }
+
+        /* Мобильное меню анимация */
+        #mobile-menu {
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+        #mobile-menu.hidden-menu {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        
+        /* Стили для кастомного скроллбара */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #030712; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #FF3300; }
+        
+        /* Класс для аппаратного ускорения фонов */
+        .hardware-accelerate {
+            transform: translateZ(0);
+            will-change: transform;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased bg-grid selection:bg-neon-orange selection:text-white">
+
+    <!-- Глобальные фоновые пятна -->
+    <div class="bg-blobs fixed hardware-accelerate">
+        <div class="blob bg-neon-orange w-[300px] h-[300px] md:w-[500px] md:h-[500px] top-[-5%] left-[-10%] mix-blend-screen" style="animation-delay: 0s;"></div>
+        <div class="blob bg-neon-purple w-[400px] h-[400px] md:w-[600px] md:h-[600px] top-[40%] right-[-10%] mix-blend-screen" style="animation-delay: 2s;"></div>
+        <div class="blob bg-neon-cyan w-[300px] h-[300px] md:w-[400px] md:h-[400px] bottom-[-5%] left-[10%] mix-blend-screen" style="animation-delay: 4s;"></div>
+    </div>
+
+    <!-- Навигация (Glass) -->
+    <nav class="fixed w-full z-50 transition-all duration-300 py-3 md:py-4 glass-card border-none rounded-none" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-14">
+                <!-- Логотип -->
+                <div class="flex-shrink-0 flex items-center gap-3">
+                    <div class="font-display font-black text-xl md:text-2xl tracking-tighter text-white z-50 relative cursor-pointer" onclick="window.scrollTo(0,0)">MY<span class="text-neon-orange">SUP_</span>SUN</div>
+                </div>
+                
+                <!-- Десктопное меню -->
+                <div class="hidden lg:flex space-x-8">
+                    <a href="#tours" class="text-xs font-bold text-gray-300 hover:text-white hover:text-neon-orange transition-colors tracking-[0.2em] uppercase">Прогулки</a>
+                    <a href="#yoga" class="text-xs font-bold text-gray-300 hover:text-white hover:text-neon-cyan transition-colors tracking-[0.2em] uppercase">SUP-Йога</a>
+                    <a href="#services" class="text-xs font-bold text-gray-300 hover:text-white hover:text-neon-purple transition-colors tracking-[0.2em] uppercase">Прокат</a>
+                    <a href="#safety" class="text-xs font-bold text-gray-300 hover:text-white hover:text-neon-yellow transition-colors tracking-[0.2em] uppercase">Безопасность</a>
+                </div>
+                
+                <!-- Кнопка связи (Десктоп) -->
+                <div class="hidden lg:flex">
+                    <a href="tel:+79636928378" class="relative group px-6 py-2">
+                        <div class="absolute inset-0 bg-neon-orange rounded-full blur opacity-40 group-hover:opacity-100 transition duration-500"></div>
+                        <div class="relative bg-deep border border-white/20 text-white px-6 py-2 rounded-full font-bold text-sm whitespace-nowrap group-hover:bg-neon-orange transition-colors duration-300">
+                            +7 963 692 83 78
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Бургер меню (Мобилка) -->
+                <div class="lg:hidden z-50 relative">
+                    <button id="mobile-menu-btn" class="text-white p-2 focus:outline-none">
+                        <i class="fa-solid fa-bars text-2xl" id="menu-icon"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Мобильное меню (Выпадающее) -->
+    <div id="mobile-menu" class="hidden-menu fixed inset-0 z-40 bg-deep/95 backdrop-blur-xl flex flex-col items-center justify-center">
+        <div class="flex flex-col space-y-8 text-center w-full px-6">
+            <a href="#tours" class="mobile-link text-xl font-display font-bold text-white hover:text-neon-orange transition-colors uppercase tracking-[0.2em] border-b border-white/10 pb-4">Прогулки</a>
+            <a href="#yoga" class="mobile-link text-xl font-display font-bold text-white hover:text-neon-cyan transition-colors uppercase tracking-[0.2em] border-b border-white/10 pb-4">SUP-Йога</a>
+            <a href="#services" class="mobile-link text-xl font-display font-bold text-white hover:text-neon-purple transition-colors uppercase tracking-[0.2em] border-b border-white/10 pb-4">Прокат</a>
+            <a href="#safety" class="mobile-link text-xl font-display font-bold text-white hover:text-neon-yellow transition-colors uppercase tracking-[0.2em] border-b border-white/10 pb-4">Безопасность</a>
+            <a href="tel:+79636928378" class="relative group inline-block mt-4">
+                <div class="absolute inset-0 bg-neon-orange rounded-full blur opacity-60"></div>
+                <div class="relative bg-deep border border-white/20 text-white px-8 py-4 rounded-full font-bold text-lg whitespace-nowrap inline-block">
+                    +7 (963) 692-83-78
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Главный экран (Hero) -->
+    <section class="relative min-h-[100svh] flex items-center justify-center pt-20 overflow-hidden">
+        <!-- Интегрированное фоновое изображение -->
+        <div class="absolute inset-0 z-0">
+            <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1544551763-46a013bb70d5?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80')] bg-cover bg-center bg-no-repeat opacity-40 mix-blend-luminosity scale-105 animate-[blob_20s_infinite_alternate] hardware-accelerate" data-gdrive="https://drive.google.com/file/d/1kk0KZ_cDZ5eRh16ZVC10NYi12znpSiMn/view?usp=sharing"></div>
+            <div class="absolute inset-0 bg-gradient-to-b from-deep/40 via-transparent to-deep"></div>
+        </div>
+
+        <div class="relative z-10 text-center px-4 max-w-5xl mx-auto reveal active mt-10 md:mt-0">
+            <div class="inline-flex items-center gap-2 md:gap-3 px-4 py-2 rounded-full glass-card text-[10px] md:text-xs font-bold tracking-[0.2em] md:tracking-[0.3em] uppercase mb-6 md:mb-8 border-neon-orange/30 text-neon-yellow shadow-[0_0_15px_rgba(255,215,0,0.2)]">
+                <span class="w-2 h-2 rounded-full bg-neon-orange animate-ping"></span>
+                Пляж «Морской бриз»
+            </div>
+            
+            <h1 class="font-display text-4xl sm:text-6xl md:text-8xl font-black text-white mb-4 md:mb-6 leading-[1.1] uppercase tracking-tighter drop-shadow-2xl">
+                Следуй <br/>
+                <span class="text-gradient">за солнцем.</span>
+            </h1>
+            
+            <p class="text-base sm:text-lg md:text-2xl text-gray-300 mb-10 md:mb-12 font-light max-w-2xl mx-auto leading-relaxed px-2 drop-shadow-md">
+                Иммерсивные SUP-прогулки на рассвете и закате. Почувствуй стихию в Лазаревском.
+            </p>
+            
+            <div class="flex flex-col sm:flex-row gap-4 md:gap-6 justify-center items-center px-4">
+                <a href="#tours" class="relative group w-full sm:w-auto">
+                    <div class="absolute inset-0 bg-gradient-to-r from-neon-orange to-neon-purple rounded-full blur opacity-70 group-hover:opacity-100 transition duration-500"></div>
+                    <div class="relative bg-white text-deep px-8 py-4 rounded-full font-display font-bold text-xs md:text-sm tracking-widest uppercase hover:scale-105 transition-transform duration-300 block text-center shadow-xl">
+                        Выбрать маршрут
+                    </div>
+                </a>
+            </div>
+        </div>
+        
+        <!-- Скролл индикатор -->
+        <div class="absolute bottom-6 md:bottom-10 left-1/2 transform -translate-x-1/2 flex flex-col items-center gap-2 opacity-60 hover:opacity-100 transition-opacity hidden sm:flex cursor-pointer" onclick="document.getElementById('tours').scrollIntoView({behavior: 'smooth'})">
+            <span class="text-[8px] md:text-[10px] tracking-[0.3em] uppercase font-bold text-gray-300">Скролл</span>
+            <div class="w-[1px] h-8 md:h-12 bg-gradient-to-b from-neon-orange to-transparent"></div>
+        </div>
+    </section>
+
+    <!-- Блок главных продуктов: Прогулки -->
+    <section id="tours" class="py-20 lg:py-32 relative z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-12 md:mb-20 reveal">
+                <h2 class="font-display text-3xl sm:text-4xl md:text-6xl font-black text-white mb-4 md:mb-6 uppercase tracking-tight">Магия <br><span class="text-gray-600">времени</span></h2>
+                <div class="w-16 md:w-24 h-1 bg-neon-orange shadow-[0_0_10px_#FF3300]"></div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8">
+                <!-- Рассвет -->
+                <div class="glass-card rounded-[1.5rem] md:rounded-[2rem] overflow-hidden group reveal relative min-h-[400px] md:min-h-[500px] flex flex-col justify-end p-6 md:p-12 cursor-pointer border-neon-yellow/10 hover:border-neon-yellow/40">
+                    <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1518063319789-7217e6706b04?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80')] bg-cover bg-center transition-transform duration-700 group-hover:scale-110 opacity-50 mix-blend-overlay hardware-accelerate" data-gdrive="СЮДА_ССЫЛКУ_НА_ФОТО_РАССВЕТА"></div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-deep via-deep/80 to-transparent"></div>
+                    
+                    <div class="relative z-10 transition-transform duration-500 group-hover:-translate-y-2">
+                        <div class="w-12 h-12 md:w-16 md:h-16 rounded-full glass-card flex items-center justify-center mb-4 md:mb-6 text-neon-yellow text-xl md:text-2xl border-neon-yellow/30 shadow-[0_0_20px_rgba(255,215,0,0.4)] group-hover:scale-110 transition-transform">
+                            <i class="fa-solid fa-sun animate-[spin_20s_linear_infinite]"></i>
+                        </div>
+                        <h3 class="font-display text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-3 md:mb-4 uppercase">Утренний <br>Вайб</h3>
+                        <p class="text-gray-300 mb-6 md:mb-8 font-light text-sm md:text-lg leading-relaxed">
+                            Идеально гладкая вода, тишина и шанс встретить дельфинов. Проснись раньше города.
+                        </p>
+                        <div class="flex justify-between items-end border-t border-white/10 pt-4 md:pt-6">
+                            <div>
+                                <p class="text-[8px] md:text-[10px] text-gray-400 uppercase tracking-[0.2em] mb-1">Групповой выход</p>
+                                <p class="font-display text-xl md:text-2xl text-white group-hover:text-neon-yellow transition-colors">от 1200 ₽</p>
+                            </div>
+                            <button class="w-10 h-10 md:w-12 md:h-12 rounded-full bg-white text-deep flex items-center justify-center group-hover:bg-neon-yellow group-hover:text-deep transition-colors shadow-lg">
+                                <i class="fa-solid fa-arrow-right -rotate-45 group-hover:rotate-0 transition-transform duration-300"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Закат -->
+                <div class="glass-card rounded-[1.5rem] md:rounded-[2rem] overflow-hidden group reveal relative min-h-[400px] md:min-h-[500px] flex flex-col justify-end p-6 md:p-12 lg:mt-0 mt-4 cursor-pointer border-neon-orange/10 hover:border-neon-orange/40" style="transition-delay: 100ms;">
+                    <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1526335753066-57790b83e37d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80')] bg-cover bg-center transition-transform duration-700 group-hover:scale-110 opacity-50 mix-blend-overlay hardware-accelerate" data-gdrive="СЮДА_ССЫЛКУ_НА_ФОТО_ЗАКАТА"></div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-deep via-deep/80 to-transparent"></div>
+                    
+                    <div class="relative z-10 transition-transform duration-500 group-hover:-translate-y-2">
+                        <div class="w-12 h-12 md:w-16 md:h-16 rounded-full glass-card flex items-center justify-center mb-4 md:mb-6 text-neon-orange text-xl md:text-2xl border-neon-orange/30 shadow-[0_0_20px_rgba(255,51,0,0.4)] group-hover:scale-110 transition-transform">
+                            <i class="fa-regular fa-moon"></i>
+                        </div>
+                        <h3 class="font-display text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-3 md:mb-4 uppercase">Закатный <br>Релакс</h3>
+                        <p class="text-gray-300 mb-6 md:mb-8 font-light text-sm md:text-lg leading-relaxed">
+                            Мягкий свет «золотого часа» для эстетичных фотографий и релакса после жаркого дня.
+                        </p>
+                        <div class="flex justify-between items-end border-t border-white/10 pt-4 md:pt-6">
+                            <div>
+                                <p class="text-[8px] md:text-[10px] text-gray-400 uppercase tracking-[0.2em] mb-1">До захода солнца</p>
+                                <p class="font-display text-xl md:text-2xl text-white group-hover:text-neon-orange transition-colors">1200 - 1700 ₽</p>
+                            </div>
+                            <button class="w-10 h-10 md:w-12 md:h-12 rounded-full bg-white text-deep flex items-center justify-center group-hover:bg-neon-orange group-hover:text-white transition-colors shadow-lg">
+                                <i class="fa-solid fa-arrow-right -rotate-45 group-hover:rotate-0 transition-transform duration-300"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Блок SUP Йога -->
+    <section id="yoga" class="py-20 lg:py-32 relative overflow-hidden z-10">
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[150%] max-w-4xl h-[300px] md:h-[400px] bg-neon-cyan/20 blur-[100px] md:blur-[120px] rounded-full pointer-events-none hardware-accelerate"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+            <div class="flex flex-col lg:flex-row items-center gap-12 lg:gap-16">
+                <!-- Контент -->
+                <div class="w-full lg:w-1/2 reveal">
+                    <div class="text-[8px] md:text-[10px] font-bold text-neon-cyan uppercase tracking-[0.2em] md:tracking-[0.3em] mb-4 border border-neon-cyan/30 inline-block px-3 py-1 rounded-full shadow-[0_0_10px_rgba(0,240,255,0.2)]">Новый экспириенс</div>
+                    <h2 class="font-display text-3xl sm:text-5xl md:text-6xl font-black mb-6 md:mb-8 leading-tight uppercase">
+                        SUP-Йога: <br>
+                        <span class="text-gradient-ocean break-words">Антигравитация</span>
+                    </h2>
+                    <p class="text-gray-300 text-base md:text-lg font-light leading-relaxed mb-8 md:mb-10">
+                        Откажись от гравитации. Перенос практики йоги на SUP-борды — это невесомость на воде. Вода амортизирует движения, снимая компрессию с суставов, как в гамаках Antigravity.
+                    </p>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6">
+                        <div class="glass-card p-5 md:p-6 rounded-xl md:rounded-2xl border-l-4 border-l-neon-cyan hover:translate-x-2 transition-transform cursor-default">
+                            <h4 class="font-display font-bold text-white mb-2 text-xs md:text-sm uppercase">Баланс кора</h4>
+                            <p class="text-gray-400 font-light text-xs md:text-sm">Включаются глубокие мышцы-стабилизаторы, которые спят в зале.</p>
+                        </div>
+                        <div class="glass-card p-5 md:p-6 rounded-xl md:rounded-2xl border-l-4 border-l-neon-purple hover:translate-x-2 transition-transform cursor-default" style="transition-delay: 50ms;">
+                            <h4 class="font-display font-bold text-white mb-2 text-xs md:text-sm uppercase">Дзен на волнах</h4>
+                            <p class="text-gray-400 font-light text-xs md:text-sm">Шум моря вместо музыки в наушниках. Полный цифровой детокс.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Изображение -->
+                <div class="w-full lg:w-1/2 reveal animate-levitate mt-8 lg:mt-0 px-4 sm:px-0 hardware-accelerate">
+                    <div class="aspect-square max-w-xs sm:max-w-md mx-auto rounded-full glass-card border-4 border-white/10 overflow-hidden relative shadow-[0_0_50px_rgba(0,240,255,0.3)] group flex items-center justify-center">
+                        <img src="https://images.unsplash.com/photo-1599839619722-39751411ea63?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="SUP Йога" loading="lazy" class="absolute inset-0 w-full h-full object-cover mix-blend-luminosity opacity-80 group-hover:opacity-100 group-hover:scale-110 transition-all duration-700 hardware-accelerate" data-gdrive="СЮДА_ССЫЛКУ_НА_ФОТО_ЙОГИ">
+                        <div class="absolute inset-0 bg-gradient-to-tr from-neon-cyan/20 to-transparent mix-blend-overlay"></div>
+                        
+                        <!-- Орбиты -->
+                        <div class="absolute inset-[-5%] border border-white/20 rounded-full animate-spin-slow pointer-events-none"></div>
+                        <div class="absolute inset-[5%] border-2 border-neon-cyan/30 border-dashed rounded-full animate-spin-reverse pointer-events-none"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Блок Услуг и Проката -->
+    <section id="services" class="py-20 lg:py-32 relative z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-12 md:mb-20 reveal">
+                <h2 class="font-display text-3xl sm:text-4xl md:text-6xl font-black text-white mb-4 md:mb-6 uppercase tracking-tight">База <br><span class="text-gray-600">навыков</span></h2>
+                <div class="w-16 md:w-24 h-1 bg-neon-purple shadow-[0_0_10px_#9D00FF]"></div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Обучение -->
+                <div class="glass-card p-6 md:p-10 rounded-[1.5rem] md:rounded-[2rem] reveal flex flex-col group hover:-translate-y-2 transition-transform duration-300">
+                    <div class="text-neon-cyan text-3xl md:text-4xl mb-4 md:mb-6 opacity-80 lg:opacity-50 lg:group-hover:opacity-100 transition-opacity"><i class="fa-solid fa-crosshairs"></i></div>
+                    <h3 class="font-display text-xl md:text-2xl font-bold text-white mb-2 uppercase">С инструктором</h3>
+                    <div class="font-display text-2xl md:text-3xl font-black text-white mb-4 md:mb-6 group-hover:text-neon-cyan transition-colors">2000 ₽ <span class="text-[10px] md:text-xs font-normal text-gray-500 font-sans tracking-widest uppercase">/ час</span></div>
+                    <p class="text-gray-400 font-light mb-6 md:mb-8 flex-grow text-xs md:text-sm">Обучение с нуля. Идеально для новичков и детей от 7 лет. Ставим технику, ловим баланс.</p>
+                    <ul class="space-y-3 md:space-y-4 text-xs md:text-sm text-gray-300 mb-6 md:mb-8 font-light">
+                        <li class="flex items-center gap-3"><div class="w-1.5 h-1.5 rounded-full bg-neon-cyan flex-shrink-0 shadow-[0_0_5px_#00F0FF]"></div> Инвентарь и жилет</li>
+                        <li class="flex items-center gap-3"><div class="w-1.5 h-1.5 rounded-full bg-neon-cyan flex-shrink-0 shadow-[0_0_5px_#00F0FF]"></div> Водонепроницаемый чехол</li>
+                        <li class="flex items-center gap-3"><div class="w-1.5 h-1.5 rounded-full bg-neon-cyan flex-shrink-0 shadow-[0_0_5px_#00F0FF]"></div> Контент в подарок</li>
+                    </ul>
+                    <button class="w-full bg-white/10 lg:bg-white/5 border border-white/20 lg:border-white/10 text-white py-3 md:py-4 rounded-full font-bold hover:bg-neon-cyan hover:text-deep hover:border-neon-cyan transition-all text-[10px] md:text-xs uppercase tracking-widest">Записаться</button>
+                </div>
+
+                <!-- Прокат -->
+                <div class="glass-card p-6 md:p-10 rounded-[1.5rem] md:rounded-[2rem] reveal flex flex-col relative transform lg:-translate-y-6 border-neon-orange/40 lg:border-neon-orange/30 shadow-[0_0_30px_rgba(255,51,0,0.15)] group hover:-translate-y-8 transition-transform duration-300">
+                    <div class="absolute top-4 right-4 md:top-6 md:right-6 bg-neon-orange text-white px-3 py-1 rounded-full text-[8px] md:text-[10px] font-bold tracking-[0.2em] uppercase shadow-[0_0_10px_#FF3300]">Хит</div>
+                    <div class="text-neon-orange text-3xl md:text-4xl mb-4 md:mb-6 drop-shadow-md"><i class="fa-solid fa-water"></i></div>
+                    <h3 class="font-display text-xl md:text-2xl font-bold text-white mb-2 uppercase">Свободная аренда</h3>
+                    <div class="font-display text-2xl md:text-3xl font-black text-neon-orange mb-4 md:mb-6">от 600 ₽ <span class="text-[10px] md:text-xs font-normal text-gray-500 font-sans tracking-widest uppercase">/ час</span></div>
+                    <p class="text-gray-300 font-light mb-6 md:mb-8 flex-grow text-xs md:text-sm">Катание в своем темпе по акватории пляжа. Доступна аренда одной доски на двоих (от 800 ₽).</p>
+                    <ul class="space-y-3 md:space-y-4 text-xs md:text-sm text-white mb-6 md:mb-8 font-light">
+                        <li class="flex items-center gap-3"><div class="w-1.5 h-1.5 rounded-full bg-neon-orange flex-shrink-0 shadow-[0_0_5px_#FF3300]"></div> Премиум-борды</li>
+                        <li class="flex items-center gap-3"><div class="w-1.5 h-1.5 rounded-full bg-neon-orange flex-shrink-0 shadow-[0_0_5px_#FF3300]"></div> Спасательный жилет</li>
+                        <li class="flex items-center gap-3"><div class="w-1.5 h-1.5 rounded-full bg-neon-orange flex-shrink-0 shadow-[0_0_5px_#FF3300]"></div> Инструктаж на берегу</li>
+                    </ul>
+                    <button class="w-full bg-neon-orange text-white py-3 md:py-4 rounded-full font-bold hover:bg-white hover:text-deep transition-colors text-[10px] md:text-xs uppercase tracking-widest shadow-[0_0_20px_rgba(255,51,0,0.5)]">Арендовать</button>
+                </div>
+
+                <!-- Абонементы -->
+                <div class="glass-card p-6 md:p-10 rounded-[1.5rem] md:rounded-[2rem] reveal flex flex-col group md:col-span-2 lg:col-span-1 hover:-translate-y-2 transition-transform duration-300">
+                    <div class="text-neon-purple text-3xl md:text-4xl mb-4 md:mb-6 opacity-80 lg:opacity-50 lg:group-hover:opacity-100 transition-opacity"><i class="fa-solid fa-ticket"></i></div>
+                    <h3 class="font-display text-xl md:text-2xl font-bold text-white mb-2 uppercase">Абонементы</h3>
+                    <div class="font-display text-2xl md:text-3xl font-black text-white mb-4 md:mb-6 group-hover:text-neon-purple transition-colors">5 и 7 <span class="text-[10px] md:text-xs font-normal text-gray-500 font-sans tracking-widest uppercase">занятий</span></div>
+                    <p class="text-gray-400 font-light mb-6 md:mb-8 flex-grow text-xs md:text-sm">Курс для прокачки тела за время отпуска. Доступен в виде стильного подарочного сертификата.</p>
+                    <ul class="space-y-3 md:space-y-4 text-xs md:text-sm text-gray-300 mb-6 md:mb-8 font-light">
+                        <li class="flex items-center gap-3"><div class="w-1.5 h-1.5 rounded-full bg-neon-purple flex-shrink-0 shadow-[0_0_5px_#9D00FF]"></div> Выгодная цена</li>
+                        <li class="flex items-center gap-3"><div class="w-1.5 h-1.5 rounded-full bg-neon-purple flex-shrink-0 shadow-[0_0_5px_#9D00FF]"></div> Мышечная память</li>
+                        <li class="flex items-center gap-3"><div class="w-1.5 h-1.5 rounded-full bg-neon-purple flex-shrink-0 shadow-[0_0_5px_#9D00FF]"></div> Идеальный подарок</li>
+                    </ul>
+                    <button class="w-full bg-white/10 lg:bg-white/5 border border-white/20 lg:border-white/10 text-white py-3 md:py-4 rounded-full font-bold hover:bg-neon-purple hover:text-white hover:border-neon-purple transition-all text-[10px] md:text-xs uppercase tracking-widest">Узнать цены</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Фотоуслуги -->
+    <section class="py-20 lg:py-32 overflow-hidden relative z-10 border-y border-white/5 bg-white/[0.02]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col-reverse lg:flex-row items-center gap-10 lg:gap-16">
+                <!-- Галерея -->
+                <div class="w-full lg:w-1/2 reveal">
+                    <div class="grid grid-cols-2 gap-3 md:gap-4 relative">
+                        <div class="absolute inset-0 bg-neon-cyan/10 blur-[80px] rounded-full z-0 hardware-accelerate"></div>
+                        <!-- Изображение 1 (с дрона / экшн) -->
+                        <div class="glass-card rounded-[1.5rem] md:rounded-[2rem] h-48 sm:h-64 md:h-80 flex items-center justify-center transform translate-y-4 md:translate-y-8 overflow-hidden relative group z-10 border-white/10">
+                            <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1615598179427-46e33816212b?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80')] bg-cover bg-center group-hover:scale-110 transition-transform duration-700 opacity-80 group-hover:opacity-100 hardware-accelerate" data-gdrive="СЮДА_ССЫЛКУ_ФОТО_С_ДРОНА"></div>
+                            <div class="absolute inset-0 bg-deep/20 group-hover:bg-transparent transition-colors"></div>
+                        </div>
+                        <!-- Изображение 2 (эстетика / релакс) -->
+                        <div class="glass-card rounded-[1.5rem] md:rounded-[2rem] h-48 sm:h-64 md:h-80 flex items-center justify-center overflow-hidden border-neon-cyan/30 relative group z-10 shadow-[0_0_20px_rgba(0,240,255,0.15)]">
+                            <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1530866495561-507c9faab2ed?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80')] bg-cover bg-center group-hover:scale-110 transition-transform duration-700 opacity-80 group-hover:opacity-100 mix-blend-luminosity hover:mix-blend-normal hardware-accelerate" data-gdrive="СЮДА_ССЫЛКУ_ФОТО_ЭСТЕТИКИ"></div>
+                            <div class="absolute inset-0 bg-gradient-to-t from-deep/50 to-transparent"></div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Текст -->
+                <div class="w-full lg:w-1/2 reveal">
+                    <div class="text-[8px] md:text-[10px] font-bold text-neon-yellow uppercase tracking-[0.2em] md:tracking-[0.3em] mb-4 border border-neon-yellow/30 inline-block px-3 py-1 rounded-full shadow-[0_0_10px_rgba(255,215,0,0.2)]">Создаем контент</div>
+                    <h2 class="font-display text-3xl sm:text-4xl md:text-5xl font-black text-white mb-4 md:mb-6 leading-[1.1] uppercase drop-shadow-lg">Оставь <br>телефон <br><span class="text-gray-600">на берегу</span></h2>
+                    <p class="text-gray-300 font-light text-sm md:text-lg mb-6 md:mb-8 leading-relaxed">
+                        Сложный свет рассвета и заката требует хорошей оптики. Сохраняй эмоции в 4K, не рискуя утопить собственный смартфон.
+                    </p>
+                    <div class="space-y-4 md:space-y-6">
+                        <div class="glass-card p-4 md:p-6 rounded-xl md:rounded-2xl hover:border-white/20 transition-colors">
+                            <h4 class="font-display font-bold text-white mb-1 uppercase text-xs md:text-sm flex items-center gap-2"><i class="fa-solid fa-lock text-neon-yellow"></i> Своя техника в сейфе</h4>
+                            <p class="text-gray-400 font-light text-[10px] md:text-xs">Бесплатно выдаем герметичные чехлы, если хочешь снимать сам.</p>
+                        </div>
+                        <div class="glass-card p-4 md:p-6 rounded-xl md:rounded-2xl border border-neon-cyan/20 bg-neon-cyan/5 hover:border-neon-cyan/50 transition-colors shadow-[0_0_15px_rgba(0,240,255,0.1)]">
+                            <h4 class="font-display font-bold text-neon-cyan mb-1 uppercase text-xs md:text-sm flex items-center gap-2"><i class="fa-solid fa-camera"></i> PRO Съемка</h4>
+                            <p class="text-white font-light text-[10px] md:text-xs">Организация съемок на воде с правильным светом и цветокоррекцией.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Блок Безопасности -->
+    <section id="safety" class="py-20 lg:py-32 relative z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12 md:mb-20 reveal">
+                <h2 class="font-display text-2xl sm:text-3xl md:text-5xl font-black text-white mb-3 md:mb-4 uppercase tracking-tight">Протоколы <br>безопасности</h2>
+                <div class="w-16 md:w-24 h-1 bg-white/20 mx-auto mt-4 md:mt-6 rounded-full"></div>
+            </div>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+                <div class="glass-card p-6 md:p-8 rounded-xl md:rounded-2xl text-center reveal hover:-translate-y-2 transition-transform duration-300 border-t-2 border-t-transparent hover:border-t-neon-orange">
+                    <div class="text-neon-orange text-2xl md:text-3xl mb-4"><i class="fa-solid fa-life-ring drop-shadow-[0_0_8px_rgba(255,51,0,0.5)]"></i></div>
+                    <h4 class="font-display font-bold text-white mb-2 text-xs md:text-sm uppercase">Жилеты</h4>
+                    <p class="text-gray-400 font-light text-[10px] md:text-xs">Обязательная экипировка для всех возрастов.</p>
+                </div>
+                <div class="glass-card p-6 md:p-8 rounded-xl md:rounded-2xl text-center reveal hover:-translate-y-2 transition-transform duration-300 border-t-2 border-t-transparent hover:border-t-neon-cyan" style="transition-delay: 100ms;">
+                    <div class="text-neon-cyan text-2xl md:text-3xl mb-4"><i class="fa-solid fa-link drop-shadow-[0_0_8px_rgba(0,240,255,0.5)]"></i></div>
+                    <h4 class="font-display font-bold text-white mb-2 text-xs md:text-sm uppercase">Leash (Лиш)</h4>
+                    <p class="text-gray-400 font-light text-[10px] md:text-xs">Страховочный трос не даст доске уплыть от вас.</p>
+                </div>
+                <div class="glass-card p-6 md:p-8 rounded-xl md:rounded-2xl text-center reveal hover:-translate-y-2 transition-transform duration-300 border-t-2 border-t-transparent hover:border-t-neon-purple" style="transition-delay: 200ms;">
+                    <div class="text-neon-purple text-2xl md:text-3xl mb-4"><i class="fa-solid fa-satellite-dish drop-shadow-[0_0_8px_rgba(157,0,255,0.5)]"></i></div>
+                    <h4 class="font-display font-bold text-white mb-2 text-xs md:text-sm uppercase">Метео-контроль</h4>
+                    <p class="text-gray-400 font-light text-[10px] md:text-xs">Анализ ветра и течений перед каждым выходом.</p>
+                </div>
+                <div class="glass-card p-6 md:p-8 rounded-xl md:rounded-2xl text-center reveal hover:-translate-y-2 transition-transform duration-300 border-t-2 border-t-transparent hover:border-t-neon-yellow" style="transition-delay: 300ms;">
+                    <div class="text-neon-yellow text-2xl md:text-3xl mb-4"><i class="fa-solid fa-user-shield drop-shadow-[0_0_8px_rgba(255,215,0,0.5)]"></i></div>
+                    <h4 class="font-display font-bold text-white mb-2 text-xs md:text-sm uppercase">Гид на воде</h4>
+                    <p class="text-gray-400 font-light text-[10px] md:text-xs">Инструктор всегда рядом на групповых маршрутах.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Футер -->
+    <footer class="pt-20 lg:pt-32 pb-8 md:pb-10 border-t border-white/10 relative overflow-hidden z-10 bg-deep/80 backdrop-blur-3xl">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Огромная типографика - ИСПРАВЛЕНА ДЛЯ ВСЕХ ЭКРАНОВ -->
+            <div class="text-center mb-12 md:mb-20 reveal overflow-hidden flex justify-center w-full">
+                <h2 class="font-display text-[13vw] sm:text-[11vw] md:text-[9vw] lg:text-[7vw] leading-none font-black text-white/5 select-none uppercase tracking-tighter whitespace-nowrap cursor-default w-full">MY SUP SUN</h2>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-10 md:gap-12 mb-12 md:mb-16 relative z-10">
+                <!-- О нас -->
+                <div class="reveal text-center sm:text-left">
+                    <div class="font-display font-black text-xl md:text-2xl tracking-tighter text-white mb-4 md:mb-6">MY<span class="text-neon-orange">SUP_</span>SUN</div>
+                    <p class="text-gray-400 font-light text-xs md:text-sm mb-4 md:mb-6 max-w-xs mx-auto sm:mx-0 leading-relaxed">
+                        Клуб SUP-серфинга в Лазаревском. Переосмысляем отдых на воде.
+                    </p>
+                    <a href="https://vk.link/my_sup_sun_lazarevskoye" target="_blank" class="inline-flex items-center justify-center w-10 h-10 md:w-12 md:h-12 rounded-full glass-card hover:bg-[#0077FF] hover:text-white hover:border-[#0077FF] transition-all text-white shadow-lg">
+                        <i class="fa-brands fa-vk text-lg md:text-xl"></i>
+                    </a>
+                </div>
+
+                <!-- Контакты -->
+                <div class="reveal text-center sm:text-left" style="transition-delay: 100ms;">
+                    <h4 class="font-display font-bold text-white mb-4 md:mb-6 uppercase tracking-widest text-[10px] md:text-xs">Локация & Связь</h4>
+                    <ul class="space-y-3 md:space-y-4 text-gray-300 font-light text-xs md:text-sm">
+                        <li class="flex flex-col sm:flex-row items-center sm:items-start gap-2 sm:gap-4 group cursor-pointer">
+                            <i class="fa-solid fa-location-crosshairs sm:mt-1 text-neon-orange group-hover:scale-110 transition-transform"></i>
+                            <span>Лазаревское, ул. Одоевского, 93А<br/><span class="text-[10px] md:text-xs text-gray-500">Пляж «Морской бриз»</span></span>
+                        </li>
+                        <li class="flex flex-col sm:flex-row items-center sm:items-start gap-2 sm:gap-4">
+                            <i class="fa-regular fa-clock text-neon-cyan sm:mt-1"></i>
+                            <span>08:00 - 19:00 <br class="sm:hidden"><span class="text-[8px] md:text-[10px] text-neon-cyan border border-neon-cyan/30 px-2 py-0.5 rounded-full sm:ml-2 mt-1 sm:mt-0 inline-block shadow-[0_0_5px_rgba(0,240,255,0.2)]">Сезон с июня</span></span>
+                        </li>
+                        <li class="flex flex-col sm:flex-row items-center sm:items-start gap-2 sm:gap-4 mt-4 md:mt-6">
+                            <i class="fa-solid fa-phone text-neon-purple sm:mt-1.5 animate-pulse"></i>
+                            <a href="tel:+79636928378" class="text-white hover:text-neon-purple transition-colors font-display font-bold text-base md:text-lg drop-shadow-[0_0_5px_rgba(157,0,255,0.3)]">+7 (963) 692-83-78</a>
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- Карта (Интегрирован iframe Google Maps с ленивой загрузкой) -->
+                <div class="reveal sm:col-span-2 md:col-span-1" style="transition-delay: 200ms;">
+                    <div class="w-full h-48 md:h-full min-h-[150px] md:min-h-[180px] glass-card rounded-xl md:rounded-2xl flex items-center justify-center relative overflow-hidden group border-white/10 hover:border-white/30 hardware-accelerate">
+                        <iframe 
+                            src="https://maps.google.com/maps?q=Лазаревское,%20ул.%20Одоевского,%2093А&t=&z=15&ie=UTF8&iwloc=&output=embed" 
+                            width="100%" 
+                            height="100%" 
+                            frameborder="0" 
+                            style="border:0;" 
+                            allowfullscreen="" 
+                            aria-hidden="false" 
+                            tabindex="0"
+                            loading="lazy"
+                            class="absolute inset-0 mix-blend-luminosity opacity-70 group-hover:opacity-100 transition-opacity duration-500 filter grayscale group-hover:grayscale-0">
+                        </iframe>
+                        <div class="absolute inset-0 bg-neon-cyan/5 group-hover:bg-transparent transition-colors pointer-events-none"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-t border-white/5 pt-6 md:pt-8 flex flex-col md:flex-row justify-between items-center text-[8px] md:text-[10px] text-gray-500 font-bold uppercase tracking-widest gap-4 md:gap-0 text-center md:text-left">
+                <p>&copy; 2026 MY SUP_SUN. СИСТЕМА АКТИВИРОВАНА.</p>
+                <a href="#" class="hover:text-white transition-colors">Политика конфиденциальности</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Скрипты -->
+    <script>
+        // Изменение прозрачности навигации
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 20) {
+                navbar.classList.add('bg-deep/90', 'backdrop-blur-lg');
+                navbar.classList.remove('py-3', 'md:py-4');
+                navbar.classList.add('py-2', 'border-b', 'border-white/5');
+            } else {
+                navbar.classList.remove('bg-deep/90', 'backdrop-blur-lg', 'border-b', 'border-white/5');
+                navbar.classList.add('py-3', 'md:py-4');
+                navbar.classList.remove('py-2');
+            }
+        });
+
+        // Мобильное меню (Гамбургер)
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const menuIcon = document.getElementById('menu-icon');
+        const mobileLinks = document.querySelectorAll('.mobile-link');
+        let isMenuOpen = false;
+
+        function toggleMenu() {
+            isMenuOpen = !isMenuOpen;
+            if (isMenuOpen) {
+                mobileMenu.classList.remove('hidden-menu');
+                menuIcon.classList.remove('fa-bars');
+                menuIcon.classList.add('fa-xmark');
+                document.body.style.overflow = 'hidden';
+            } else {
+                mobileMenu.classList.add('hidden-menu');
+                menuIcon.classList.remove('fa-xmark');
+                menuIcon.classList.add('fa-bars');
+                document.body.style.overflow = '';
+            }
+        }
+
+        mobileMenuBtn.addEventListener('click', toggleMenu);
+
+        // Закрываем меню при клике на ссылку
+        mobileLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                if(isMenuOpen) toggleMenu();
+            });
+        });
+
+        // Анимация появления элементов (Reveal)
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal').forEach((el) => {
+            observer.observe(el);
+        });
+
+        // Оптимизированный параллакс эффект
+        if (window.innerWidth > 768) {
+            window.addEventListener('scroll', () => {
+                requestAnimationFrame(() => {
+                    const blobs = document.querySelector('.bg-blobs');
+                    if(blobs) {
+                        const scrolled = window.scrollY;
+                        blobs.style.transform = `translateY(${scrolled * 0.15}px)`;
+                    }
+                });
+            }, { passive: true });
+        }
+
+        // СИСТЕМА ИНТЕГРАЦИИ ФОТО ИЗ GOOGLE DRIVE
+        document.addEventListener('DOMContentLoaded', () => {
+            const gdriveElements = document.querySelectorAll('[data-gdrive]');
+            
+            gdriveElements.forEach(el => {
+                const url = el.getAttribute('data-gdrive');
+                
+                // Пропускаем, если ссылка не вставлена или это текст-заглушка
+                if (!url || !url.includes('drive.google.com')) return;
+                
+                // Извлекаем ID файла из стандартной ссылки Google Drive
+                const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/id=([a-zA-Z0-9_-]+)/);
+                
+                if (match && match[1]) {
+                    const fileId = match[1];
+                    // Формируем прямую ссылку обхода (работает только для файлов с открытым доступом)
+                    const directUrl = `https://drive.google.com/uc?export=view&id=${fileId}`;
+                    
+                    // Применяем изображение
+                    if (el.tagName.toLowerCase() === 'img') {
+                        el.src = directUrl;
+                    } else {
+                        el.style.backgroundImage = `url('${directUrl}')`;
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
